@@ -6,32 +6,32 @@
   <a href="https://github.com/silvano-moraes-de-souza/shopflow-datagen/actions/workflows/ci.yml"><img src="https://github.com/silvano-moraes-de-souza/shopflow-datagen/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/python-3.11%2B-2a78d6" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/license-MIT-52514e" alt="MIT">
-  <a href="https://github.com/silvano-moraes-de-souza/30-days-data-eng"><img src="https://img.shields.io/badge/30%20days-day%2000-0b0b0b" alt="30 Days of Data & Software Engineering"></a>
+  <a href="https://github.com/silvano-moraes-de-souza/30-days-data-eng"><img src="https://img.shields.io/badge/30%20dias-dia%2000-0b0b0b" alt="30 Dias de Dados e Engenharia de Software"></a>
 </p>
 
-> Deterministic synthetic e-commerce data, with a dirty mode that records exactly what it broke.
+> Dados sintéticos de e-commerce determinísticos, com um modo sujo que registra exatamente o que quebrou.
 
-Every project in [30 Days of Data & Software Engineering](https://github.com/silvano-moraes-de-souza/30-days-data-eng) reads from this generator. The same seed gives the same customers, products, orders, items and payments on any machine, so a pipeline built on day 1 and a lakehouse built on day 4 are working on identical data.
+Todo projeto de [30 Dias de Dados e Engenharia de Software](https://github.com/silvano-moraes-de-souza/30-days-data-eng) lê deste gerador. A mesma seed produz os mesmos clientes, produtos, pedidos, itens e pagamentos em qualquer máquina, então um pipeline construído no dia 1 e um lakehouse construído no dia 4 trabalham sobre dados idênticos.
 
-## Problem
+## Problema
 
-Portfolio data projects usually run on one of two things: a small Kaggle CSV that fits in memory and never changes, or random rows with no structure. Neither lets you test what a data platform is for. You can't measure incremental loads without a growing dataset, you can't benchmark a query plan on 5,000 rows, and you can't score a data quality tool if you don't know how many problems are actually in the data.
+Projetos de dados de portfólio costumam rodar sobre uma de duas coisas: um CSV pequeno do Kaggle que cabe na memória e nunca muda, ou linhas aleatórias sem estrutura. Nenhuma das duas permite testar o propósito de uma plataforma de dados. Não dá para medir cargas incrementais sem um dataset que cresce, não dá para medir um plano de consulta sobre 5.000 linhas, e não dá para avaliar uma ferramenta de qualidade de dados sem saber quantos problemas realmente existem nos dados.
 
-## Solution
+## Solução
 
-A generator that produces a small Brazilian e-commerce store at any scale factor:
+Um gerador que produz uma pequena loja brasileira de e-commerce em qualquer fator de escala:
 
-| Table | Rows at scale 1 | Notes |
+| Tabela | Linhas na escala 1 | Observações |
 |---|---:|---|
-| customers | 20,000 | state weighted by population, signup dates spread over 4 years |
-| products | 5,000 | 10 categories, log-normal prices ending in ,90, cost 45 to 75% of price |
-| orders | 100,000 | demand curve with trend, weekday, Black Friday, December and Mother's Day |
-| order_items | ~169,000 | 1 to 12 items per order, cheaper products sell more |
-| payments | 100,000 | pix, card (with installments), boleto, debit; status follows order status |
+| customers | 20.000 | estado ponderado pela população, datas de cadastro espalhadas por 4 anos |
+| products | 5.000 | 10 categorias, preços log-normais terminados em ,90, custo de 45 a 75% do preço |
+| orders | 100.000 | curva de demanda com tendência, dia da semana, Black Friday, dezembro e Dia das Mães |
+| order_items | ~169.000 | 1 a 12 itens por pedido, produtos mais baratos vendem mais |
+| payments | 100.000 | pix, cartão (com parcelas), boleto, débito; status acompanha o status do pedido |
 
-With `--dirty`, it also injects nulls, duplicate rows, price outliers, orphan foreign keys and a schema change, and writes the exact count of each to `_manifest.json`. A quality check built later can then be scored: it found 175 of the 175 orphan rows, or it didn't.
+Com `--dirty`, ele também injeta nulos, linhas duplicadas, preços fora da curva, chaves estrangeiras órfãs e uma mudança de esquema, e grava a contagem exata de cada um em `_manifest.json`. Uma checagem de qualidade construída depois pode então ser avaliada: encontrou 175 das 175 linhas órfãs, ou não encontrou.
 
-## Architecture
+## Arquitetura
 
 ```mermaid
 flowchart LR
@@ -109,7 +109,7 @@ uv run shopflow-datagen --scale 1 --out data/sf1-dirty --dirty
 uv run pytest
 ```
 
-As a dependency in another project:
+Como dependência em outro projeto:
 
 ```bash
 uv add "shopflow-datagen @ git+https://github.com/silvano-moraes-de-souza/shopflow-datagen"
@@ -120,14 +120,14 @@ from pathlib import Path
 
 from shopflow_datagen import DirtyConfig, GenConfig, generate_tables, write
 
-# Files on disk, plus a manifest with row counts
+# Arquivos no disco, mais um manifesto com contagens de linhas
 manifest = write(GenConfig(scale=5, seed=42), out=Path("data/sf5"))
 
-# In memory, for tests: PyArrow tables and the dirty-mode ground truth
+# Em memória, para testes: tabelas PyArrow e a verdade de referência do modo sujo
 tables, ground_truth = generate_tables(GenConfig(scale=0.1, dirty=DirtyConfig.default_dirty()))
 ```
 
-Output of the dirty run above, as printed by the CLI:
+Saída da execução suja acima, impressa pela CLI:
 
 ```
 customers          20,000 rows    1 files
@@ -145,117 +145,117 @@ total             394,856 rows  in 0.47s
   injected orders.sales_channel.null: 189
 ```
 
-Null counts describe the files as written: duplicated rows carry their nulls, and in the drifted file the column is called `sales_channel`. An earlier version counted nulls before duplication and renaming (975), which [data-quality-engine](https://github.com/silvano-moraes-de-souza/data-quality-engine) caught when it found 788 in `channel`.
+As contagens de nulos descrevem os arquivos como gravados: linhas duplicadas carregam seus nulos, e no arquivo com drift a coluna se chama `sales_channel`. Uma versão anterior contava os nulos antes da duplicação e da renomeação (975), o que o [data-quality-engine](https://github.com/silvano-moraes-de-souza/data-quality-engine) detectou ao encontrar 788 em `channel`.
 
-## Results
+## Resultados
 
-Measured with [`bench/run.py`](bench/run.py): 1 warmup and 3 timed runs per case, writing Parquet with zstd to local disk. Machine: Intel Tiger Lake-H laptop CPU (6 cores / 12 threads), 23.8 GB RAM, Windows 11, Python 3.11. Raw numbers are in [`results/throughput_by_scale.json`](results/throughput_by_scale.json) and [`results/memory_by_chunk_size.json`](results/memory_by_chunk_size.json).
+Medido com [`bench/run.py`](bench/run.py): 1 aquecimento e 3 execuções cronometradas por caso, gravando Parquet com zstd no disco local. Máquina: laptop Intel Tiger Lake-H (6 núcleos / 12 threads), 23,8 GB de RAM, Windows 11, Python 3.11. Os números brutos estão em [`results/throughput_by_scale.json`](results/throughput_by_scale.json) e [`results/memory_by_chunk_size.json`](results/memory_by_chunk_size.json).
 
-| Scale | Rows written | Median time | Min / max | Rows per second | Peak RSS | Size on disk |
+| Escala | Linhas gravadas | Tempo mediano | Mín / máx | Linhas por segundo | Pico de RSS | Tamanho em disco |
 |---:|---:|---:|---:|---:|---:|---:|
-| 0.1 | 40,867 | 0.05 s | 0.05 / 0.05 s | 777,474 | 96 MB | 0.7 MB |
-| 1 | 394,351 | 0.89 s | 0.38 / 0.97 s | 441,523 | 173 MB | 6.4 MB |
-| 10 | 3,915,163 | 4.06 s | 3.47 / 4.18 s | 964,682 | 496 MB | 51.5 MB |
-| 50 | 19,531,906 | 23.74 s | 20.78 / 30.79 s | 822,849 | 575 MB | 261.8 MB |
+| 0.1 | 40.867 | 0,05 s | 0,05 / 0,05 s | 777.474 | 96 MB | 0,7 MB |
+| 1 | 394.351 | 0,89 s | 0,38 / 0,97 s | 441.523 | 173 MB | 6,4 MB |
+| 10 | 3.915.163 | 4,06 s | 3,47 / 4,18 s | 964.682 | 496 MB | 51,5 MB |
+| 50 | 19.531.906 | 23,74 s | 20,78 / 30,79 s | 822.849 | 575 MB | 261,8 MB |
 
-![rows per second by scale](docs/assets/throughput_by_scale_rows_per_s.png)
+![linhas por segundo por escala](docs/assets/throughput_by_scale_rows_per_s.png)
 
-From scale 10 to scale 50 the row count grows 5x and peak memory grows 16%, because orders are generated and written one chunk at a time. Scale 1 had a wide spread between runs (0.38 to 0.97 s) on a laptop that was also running other processes. The numbers are kept as measured.
+Da escala 10 para a 50 a contagem de linhas cresce 5x e o pico de memória cresce 16%, porque os pedidos são gerados e gravados um chunk por vez. A escala 1 teve grande variação entre execuções (0,38 a 0,97 s) em um laptop que também rodava outros processos. Os números foram mantidos como medidos.
 
-Chunk size is the memory knob. At scale 10:
+O tamanho do chunk é o controle de memória. Na escala 10:
 
-| Chunk size | Median time | Peak RSS | Size on disk |
+| Tamanho do chunk | Tempo mediano | Pico de RSS | Tamanho em disco |
 |---:|---:|---:|---:|
-| 100,000 | 4.13 s | 250 MB | 65.4 MB |
-| 500,000 (default) | 4.16 s | 504 MB | 51.5 MB |
-| 2,000,000 | 3.80 s | 646 MB | 49.9 MB |
+| 100.000 | 4,13 s | 250 MB | 65,4 MB |
+| 500.000 (padrão) | 4,16 s | 504 MB | 51,5 MB |
+| 2.000.000 | 3,80 s | 646 MB | 49,9 MB |
 
-![peak memory by chunk size](docs/assets/memory_by_chunk_size_median_peak_rss_mb.png)
+![pico de memória por tamanho de chunk](docs/assets/memory_by_chunk_size_median_peak_rss_mb.png)
 
-Smaller chunks cut memory in half and take 27% more disk, because zstd compresses small Parquet files less well. Time barely moves.
+Chunks menores cortam a memória pela metade e usam 27% mais disco, porque zstd comprime pior arquivos Parquet pequenos. O tempo quase não muda.
 
-### Does the data look like a store?
+### Os dados parecem uma loja?
 
-From [`bench/profile_data.py`](bench/profile_data.py) at scale 1, saved in [`results/data_profile.json`](results/data_profile.json):
+De [`bench/profile_data.py`](bench/profile_data.py) na escala 1, salvo em [`results/data_profile.json`](results/data_profile.json):
 
-| Metric | Value |
+| Métrica | Valor |
 |---|---:|
-| Average order value | R$ 360.23 |
-| Median order value | R$ 172.70 |
-| 95th percentile order value | R$ 1,144.42 |
-| Items per order | 1.69 |
-| Customers with at least one order | 70.4% |
-| Share of orders from the top 1% of customers | 8.9% |
-| Orders on Black Friday 2025 | 536 |
-| Median orders per day, Nov 1 to 23, 2025 | 149 |
-| March 2025 over March 2024 | 1.31x |
-| Delivered / canceled / returned / in transit | 88.6% / 6.0% / 3.8% / 1.6% |
+| Ticket médio | R$ 360,23 |
+| Mediana do valor do pedido | R$ 172,70 |
+| Percentil 95 do valor do pedido | R$ 1.144,42 |
+| Itens por pedido | 1,69 |
+| Clientes com pelo menos um pedido | 70,4% |
+| Participação dos pedidos do 1% de clientes com mais compras | 8,9% |
+| Pedidos na Black Friday de 2025 | 536 |
+| Mediana de pedidos por dia, de 1 a 23 de novembro de 2025 | 149 |
+| Março de 2025 sobre março de 2024 | 1,31x |
+| Entregues / cancelados / devolvidos / em trânsito | 88,6% / 6,0% / 3,8% / 1,6% |
 
-![orders per month](docs/assets/orders_by_month.png)
+![pedidos por mês](docs/assets/orders_by_month.png)
 
-These shapes are hand tuned, not fitted to real market data. The goal is data plausible enough that a query, a dashboard or an anomaly detector behaves the way it would on a real store.
+Essas formas foram ajustadas à mão, não ajustadas a dados reais de mercado. O objetivo são dados plausíveis o bastante para que uma consulta, um dashboard ou um detector de anomalias se comporte como se comportaria numa loja real.
 
-## How it works
+## Como funciona
 
-Customers, products and orders are generated with NumPy arrays and PyArrow compute functions. There is no Python loop over rows.
+Clientes, produtos e pedidos são gerados com arrays NumPy e funções de compute do PyArrow. Não há loop de Python sobre as linhas.
 
-Order timestamps come first. A day is drawn from a demand curve (linear growth from 1.0 to 1.6 over the window, a weekday curve, and multipliers for Black Friday weekend, Cyber Monday, December 1 to 20 and the week before Mother's Day), then an hour from a daily curve in Brasilia time, which is converted to UTC. The customer is drawn next, only among customers who had signed up by that moment. Customers are sorted by signup time, so the eligible ones are always a prefix of that order, and a `searchsorted` over the cumulative purchase propensity picks one in O(log n) without filtering.
+Os timestamps dos pedidos vêm primeiro. Um dia é sorteado de uma curva de demanda (crescimento linear de 1,0 para 1,6 ao longo da janela, curva por dia da semana e multiplicadores para o fim de semana da Black Friday, Cyber Monday, de 1 a 20 de dezembro e a semana anterior ao Dia das Mães), depois uma hora de uma curva diária em horário de Brasília, que é convertida para UTC. O cliente é sorteado em seguida, apenas entre os que já tinham se cadastrado até aquele momento. Os clientes ficam ordenados por data de cadastro, então os elegíveis são sempre um prefixo desse pedido, e um `searchsorted` sobre a propensão cumulativa de compra escolhe um em O(log n) sem filtrar.
 
-Items are drawn per order from a product popularity distribution that favors cheaper products. Subtotals are summed with `np.bincount`, then discount and shipping are applied (free shipping from R$ 199, otherwise a flat fee by region). Payments inherit the order status: canceled orders are refused or refunded, returned orders are refunded, pending orders stay unpaid.
+Os itens são sorteados por pedido a partir de uma distribuição de popularidade que favorece produtos mais baratos. Os subtotais são somados com `np.bincount`, e depois desconto e frete são aplicados (frete grátis a partir de R$ 199, caso contrário uma taxa fixa por região). Os pagamentos herdam o status do pedido: pedidos cancelados são recusados ou reembolsados, pedidos devolvidos são reembolsados, pedidos pendentes ficam sem pagamento.
 
-Each chunk of orders gets its own random stream from `SeedSequence([seed, table, chunk])`, so a chunk does not depend on how many random numbers the previous one consumed.
+Cada chunk de pedidos tem seu próprio stream aleatório a partir de `SeedSequence([seed, table, chunk])`, então um chunk não depende de quantos números aleatórios o anterior consumiu.
 
-## Engineering decisions
+## Decisões de engenharia
 
-| Decision | Alternatives | Reason |
+| Decisão | Alternativas | Motivo |
 |---|---|---|
-| Money as integer cents (`bigint`) | `float`, `decimal` | Floats can't represent R$ 0.10 exactly, and sums drift. Decimal is exact but slow in NumPy and awkward across Parquet, Postgres and DuckDB. Integers are exact everywhere. |
-| Timestamps stored in UTC, curves defined in Brasilia time | Local timestamps | Every downstream tool agrees on UTC. The generator converts once, so "evening peak" means evening in Brazil. |
-| NumPy + PyArrow, no Faker | Faker, Mimesis | Faker generates row by row in Python, which is too slow for tens of millions of rows. Names and emails only need to be plausible, and small reference lists do that. |
-| Chunked generation with per-chunk seeds | Generate everything at once | Memory stays close to flat as scale grows, and chunks could run in parallel later without changing results. |
-| Sample the order time first, then an eligible customer | Sample the customer first, then a time after signup | The first version did the latter, and order volume grew 5x across two years instead of following the 1.6x trend: late signups crammed all their orders into the last months. `test_growth_follows_trend_not_signup_timing` keeps that from coming back. |
-| Dirty mode counts every injection | Inject at a rate and report the rate | A rate says roughly how many problems exist. A count lets a quality tool be scored exactly. |
-| Schema drift as a separate part file | Mixed schema inside one file | That is how drift shows up in practice: an upstream release changes the schema and new files arrive with the new shape next to the old ones. |
+| Dinheiro como centavos inteiros (`bigint`) | `float`, `decimal` | Floats não representam R$ 0,10 exatamente, e as somas desviam. Decimal é exato mas lento no NumPy e incômodo entre Parquet, Postgres e DuckDB. Inteiros são exatos em todos. |
+| Timestamps gravados em UTC, curvas definidas em horário de Brasília | Timestamps locais | Todas as ferramentas a jusante concordam com UTC. O gerador converte uma vez, então "pico da noite" significa noite no Brasil. |
+| NumPy + PyArrow, sem Faker | Faker, Mimesis | Faker gera linha por linha em Python, o que é lento demais para dezenas de milhões de linhas. Nomes e e-mails só precisam ser plausíveis, e pequenas listas de referência resolvem isso. |
+| Geração em chunks com seeds por chunk | Gerar tudo de uma vez | A memória fica quase plana conforme a escala cresce, e os chunks poderiam rodar em paralelo depois sem mudar os resultados. |
+| Sortear a hora do pedido primeiro, depois um cliente elegível | Sortear o cliente primeiro, depois uma hora após o cadastro | A primeira versão fazia o último, e o volume de pedidos cresceu 5x em dois anos em vez de seguir a tendência de 1,6x: cadastros tardios concentravam todos os pedidos nos últimos meses. `test_growth_follows_trend_not_signup_timing` impede que isso volte. |
+| Modo sujo conta cada injeção | Injetar a uma taxa e relatar a taxa | Uma taxa diz aproximadamente quantos problemas existem. Uma contagem permite avaliar uma ferramenta de qualidade com exatidão. |
+| Drift de esquema como part file separado | Esquema misto dentro de um arquivo | É assim que o drift aparece na prática: uma versão a montante muda o esquema e novos arquivos chegam com a nova forma ao lado dos antigos. |
 
-## Trade-offs and limitations
+## Trade-offs e limitações
 
-Output is deterministic for a given seed, scale, date window, chunk size and dirty config. Changing `chunk_size` changes the random streams, so the rows differ even with the same seed.
+A saída é determinística para uma dada seed, escala, janela de datas, tamanho de chunk e configuração suja. Mudar `chunk_size` muda os streams aleatórios, então as linhas diferem mesmo com a mesma seed.
 
-Generation is single-threaded. Chunks are independent, so a process pool would scale it, but at around 800k rows per second it has not been the bottleneck.
+A geração é single-threaded. Os chunks são independentes, então um pool de processos escalaria, mas a cerca de 800 mil linhas por segundo isso não foi o gargalo.
 
-Customer popularity and signup date are independent. In a real store, older customers tend to have more orders.
+Popularidade de cliente e data de cadastro são independentes. Numa loja real, clientes mais antigos tendem a ter mais pedidos.
 
-The dirty mode covers nulls, duplicates, outliers, orphan keys and one schema change. It does not produce type errors (Parquet enforces types), late-arriving data or updates to existing rows. Updates are what day 3 (CDC) needs, so they will be added there.
+O modo sujo cobre nulos, duplicatas, outliers, chaves órfãs e uma mudança de esquema. Ele não produz erros de tipo (Parquet impõe tipos), dados que chegam atrasados ou atualizações em linhas existentes. Atualizações são o que o dia 3 (CDC) precisa, então serão adicionadas lá.
 
-There is no clickstream or event table yet. Day 17 (event-driven orders) will add one.
+Ainda não há tabela de clickstream ou de eventos. O dia 17 (pedidos orientados a eventos) vai adicionar uma.
 
-## Project structure
+## Estrutura do projeto
 
 ```
 src/shopflow_datagen/
-  config.py        GenConfig, DirtyConfig, table sizes by scale
-  reference.py     states, names, categories, curves
-  generate.py      vectorized table generators
-  dirty.py         injectors with exact counts
-  writer.py        Parquet/CSV part files and manifest
-  cli.py           shopflow-datagen command
-tests/             determinism, integrity, money invariants, ground truth
-bench/             benchmark and data profile scripts
-results/           raw benchmark JSON (committed)
-docs/assets/       charts generated from results/
+  config.py        GenConfig, DirtyConfig, tamanhos de tabela por escala
+  reference.py     estados, nomes, categorias, curvas
+  generate.py      geradores de tabela vetorizados
+  dirty.py         injetores com contagens exatas
+  writer.py        part files Parquet/CSV e manifesto
+  cli.py           comando shopflow-datagen
+tests/             determinismo, integridade, invariantes de dinheiro, verdade de referência
+bench/             scripts de benchmark e perfil dos dados
+results/           JSON bruto do benchmark (versionado)
+docs/assets/       gráficos gerados a partir de results/
 ```
 
-## Next steps
+## Próximos passos
 
-- Updates and deletes over time, for CDC (day 3)
-- An order event stream, for the event-driven system (day 17)
-- Labeled payment anomalies, for the anomaly detector (day 23)
-- Parallel chunk generation
+- Atualizações e deletes ao longo do tempo, para CDC (dia 3)
+- Um stream de eventos de pedidos, para o sistema orientado a eventos (dia 17)
+- Anomalias de pagamento rotuladas, para o detector de anomalias (dia 23)
+- Geração de chunks em paralelo
 
-## Part of the series
+## Parte da série
 
-This is day 00 of [30 Days of Data & Software Engineering](https://github.com/silvano-moraes-de-souza/30-days-data-eng). Next: day 01, E-commerce Data Pipeline.
+Este é o dia 00 de [30 Dias de Dados e Engenharia de Software](https://github.com/silvano-moraes-de-souza/30-days-data-eng). Próximo: dia 01, E-commerce Data Pipeline.
 
-## Author
+## Autor
 
-Silvano Moraes de Souza · [GitHub](https://github.com/silvano-moraes-de-souza) · [Portfolio](https://silvanomsouza.vercel.app/)
+Silvano Moraes de Souza · [GitHub](https://github.com/silvano-moraes-de-souza) · [Portfólio](https://silvanomsouza.vercel.app/)
